@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d8343f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon livre de coloriage de Noël</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7ea;--ink:#2b2a3a;--red:#d8343f;--green:#1f8a5b;--gold:#f5b73b;--card:#fff;--line:#eadfce}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif;background:linear-gradient(#fff7ea,#ffe9d6) fixed;color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow span{position:absolute;top:-30px;color:#fff;text-shadow:0 0 3px #b9c9d8;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+</style>
+<div id="snow" aria-hidden="true"></div>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logo{font-weight:700;font-size:1.3rem;color:var(--red);display:flex;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600}
+.tab[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#musicBox{position:relative}
+#musicPanel{position:absolute;right:0;top:56px;width:min(300px,86vw);background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 10px 30px #0002}
+#trackList{max-height:46vh;overflow:auto}
+#musicPanel h3{margin:0 0 8px;font-size:1rem}
+.trk{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff}
+.trk[aria-pressed=true]{border-color:var(--green);background:#e8f7ef;font-weight:700}
+#musicPanel label{display:flex;gap:10px;align-items:center;margin-top:8px}
+#musicPanel input[type=range]{flex:1;min-height:32px}
+</style>
+<header class="top">
+  <div class="logo"><span aria-hidden="true">🎄</span> Coloriage de Noël</div>
+  <nav class="tabs" aria-label="Navigation">
+    <button class="tab" data-v="home">🎨 Dessins</button>
+    <button class="tab" data-v="mine">🖼️ Ma galerie</button>
+    <button class="tab" data-v="all">🌍 Galerie de tous</button>
+  </nav>
+  <div id="musicBox">
+    <button class="chip" id="musicBtn" aria-pressed="false" aria-expanded="false" aria-controls="musicPanel">🎵 Musique</button>
+    <div id="musicPanel" hidden>
+      <h3>Musique pour colorier</h3>
+      <div id="trackList"></div>
+      <label>🔈 <input type="range" id="vol" min="0" max="100" value="60" aria-label="Volume"> 🔊</label>
+      <button class="trk" id="musicToggle" style="margin-top:10px;text-align:center;font-weight:700"></button>
+    </div>
+  </div>
+</header>
+
+<main style="position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px 14px 60px">
+
+<style>
+.hero{background:#fff;border:3px solid var(--line);border-radius:24px;padding:18px 20px;margin-bottom:18px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.2rem);color:var(--red)}
+.hero p{margin:0;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.card .thumb{border-radius:14px;overflow:hidden;background:#fff;border:2px solid var(--line)}
+.card .thumb svg{display:block;width:100%;height:auto}
+.card .nm{font-weight:700;font-size:1.05rem;margin:0}
+.card .sub{font-size:.85rem;color:#6b6a7a;margin:0}
+.pick{cursor:pointer;transition:transform .15s}
+.pick:hover{transform:translateY(-3px) rotate(-.6deg)}
+.btn{min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:600}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.empty{background:#fff;border:3px dashed var(--line);border-radius:22px;padding:30px;text-align:center;font-size:1.1rem}
+.badge{display:inline-block;background:var(--gold);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+</style>
+
+<section id="v-home" class="view">
+  <div class="hero">
+    <h1>Joyeux Noël ! 🎅</h1>
+    <p>Choisis un dessin, touche une zone pour la colorier. Mets la musique pour t'inspirer ! 🎶</p>
+  </div>
+  <div class="row" id="catBar" style="margin-bottom:10px"></div>
+  <p id="homeCount" class="sub" style="text-align:center;margin:0 0 12px"></p>
+  <div class="grid" id="homeGrid"></div>
+</section>
+
+<style>
+.ctop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ctop h2{margin:0;font-size:1.3rem}
+.stage-wrap{display:grid;gap:12px;grid-template-columns:1fr}
+.stage{background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;touch-action:manipulation;width:min(100%,calc(100vh - 250px));min-width:260px;margin:0 auto}
+.stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.r{stroke:#2b2a3a;stroke-width:3;stroke-linejoin:round;cursor:pointer;fill-rule:evenodd}
+.pal{background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start}
+.sw{width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cfc3b1;padding:0;font-size:1.4rem;line-height:1}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink);transform:scale(1.12)}
+.custom{display:flex;align-items:center;gap:6px;font-size:.85rem;width:100%;justify-content:center}
+.custom input{width:52px;height:44px;border:none;background:none;padding:0}
+@media (orientation:landscape) and (min-width:820px){
+  .stage-wrap{grid-template-columns:1fr 150px;align-items:start}
+  .stage{width:min(100%,calc(100vh - 150px))}
+}
+</style>
+<section id="v-color" class="view" hidden>
+  <div class="ctop">
+    <button class="btn" id="cBack">← Les dessins</button>
+    <h2 id="cTitle"></h2>
+    <div class="row">
+      <button class="btn" id="cUndo">↩️ Annuler</button>
+      <button class="btn" id="cClear">🧽 Tout effacer</button>
+      <button class="btn ok" id="cSave">💾 Enregistrer</button>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <div class="stage" id="stage" aria-label="Dessin à colorier"></div>
+    <div class="pal" id="pal" role="group" aria-label="Couleurs"></div>
+  </div>
+</section>
+
+<section id="v-mine" class="view" hidden>
+  <div class="hero"><h1>Ma galerie 🖼️</h1><p>Tous tes coloriages sont ici. Tu peux les continuer ou les partager.</p></div>
+  <div class="grid" id="mineGrid"></div>
+</section>
+
+<section id="v-all" class="view" hidden>
+  <div class="hero"><h1>La galerie de tous 🌍</h1><p>Les coloriages partagés par les enfants. Seul le prénom est affiché.</p></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" id="allRefresh" type="button">🔄 Actualiser</button></div>
+  <div id="adminBox" class="row" hidden style="margin-bottom:12px"><input type="text" id="adminKey" placeholder="Clé animateur" style="min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);font:inherit"><button class="btn" id="adminGo" type="button">Mode animateur</button></div>
+  <p id="allMsg" class="empty" hidden></p>
+  <div class="grid" id="allGrid"></div>
+</section>
+
+</main>
+
+<style>
+.mask{position:fixed;inset:0;background:#2b2a3a99;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:24px;padding:22px;width:min(420px,100%);border:4px solid var(--gold)}
+.dlg h3{margin:0 0 8px;font-size:1.3rem}
+.dlg p{margin:0 0 12px}
+.dlg input[type=text]{width:100%;min-height:52px;font:inherit;font-size:1.1rem;padding:8px 14px;border-radius:14px;border:3px solid var(--line);margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:60;max-width:90vw;text-align:center}
+</style>
+<div class="mask" id="saveModal" hidden role="dialog" aria-modal="true" aria-labelledby="saveT">
+  <div class="dlg">
+    <h3 id="saveT">Bravo, quel beau coloriage ! 🎉</h3>
+    <p>Écris ton prénom pour le ranger dans ta galerie.</p>
+    <input type="text" id="nameInput" maxlength="20" placeholder="Ton prénom" autocomplete="off" aria-label="Ton prénom">
+    <div class="row"><button class="btn" id="saveNo">Annuler</button><button class="btn ok" id="saveYes">Enregistrer</button></div>
+  </div>
+</div>
+<div class="mask" id="askModal" hidden role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="dlg">
+    <h3 id="askT"></h3>
+    <p id="askP"></p>
+    <div class="row"><button class="btn" id="askNo">Non</button><button class="btn main" id="askYes">Oui</button></div>
+  </div>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script src="drawings.js"></script>
+<script src="music.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- Dessins : voir drawings.js ---------- */
+const IDS=window.IDS,DRAW=window.DRAW,CATS=window.CATS;
+function svgFor(id,fills,live){
+  const dr=DRAW[id];let i=-1;
+  const body=dr.els.map(s=>{i++;const c=fills&&fills[i];return s.replace('class="r"',`class="r" data-i="${i}" fill="${c||'#fff'}"`)}).join('');
+  return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${dr.title}"${live?'':' style="pointer-events:none"'}>${body}</svg>`;
+}
+function cleanFills(o,id){const out={};const n=DRAW[id].els.length;if(o&&typeof o==='object')for(const k of Object.keys(o)){const i=+k;if(Number.isInteger(i)&&i>=0&&i<n&&typeof o[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(o[k]))out[i]=o[k]}return out}
+
+/* ---------- Navigation ---------- */
+const VIEWS=['home','color','mine','all'];
+function show(v){
+  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',(b.dataset.v===v||(v==='color'&&b.dataset.v==='home'))?'page':'false'));
+  window.scrollTo(0,0);
+  if(v==='home')renderHome();if(v==='mine')renderMine();if(v==='all')loadAll();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+
+/* ---------- Accueil ---------- */
+let homeCat='Tous';
+function openFresh(id){
+  if(window.Music&&!Music.touched)Music.autoStart();
+  const draft=LS.get('coloriage.v1.draft.'+id,null);openDrawing(id,draft?cleanFills(draft,id):{},null);
+}
+function renderHome(){
+  const bar=$('#catBar');bar.textContent='';
+  ['Tous',...CATS].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',String(c===homeCat));
+    b.addEventListener('click',()=>{homeCat=c;renderHome()});bar.append(b)});
+  const rnd=document.createElement('button');rnd.type='button';rnd.className='chip';rnd.textContent='🎲 Surprise !';
+  rnd.addEventListener('click',()=>openFresh(IDS[Math.floor(Math.random()*IDS.length)]));bar.append(rnd);
+  const g=$('#homeGrid');g.textContent='';
+  const ids=IDS.filter(id=>homeCat==='Tous'||DRAW[id].cat===homeCat);
+  $('#homeCount').textContent=ids.length+' dessins à colorier';
+  ids.forEach(id=>{
+    const draft=LS.get('coloriage.v1.draft.'+id,null);
+    const c=document.createElement('button');c.className='card pick';c.type='button';
+    const t=document.createElement('div');t.className='thumb';t.innerHTML=svgFor(id,draft&&cleanFills(draft,id),false);
+    const n=document.createElement('p');n.className='nm';n.textContent=DRAW[id].title;
+    c.append(t,n);
+    if(draft&&Object.keys(draft).length){const b=document.createElement('span');b.className='badge';b.textContent='✏️ en cours';c.append(b)}
+    c.addEventListener('click',()=>openFresh(id));
+    g.append(c);
+  });
+}
+
+/* ---------- Coloriage ---------- */
+const PALETTE=[['#e53935','Rouge'],['#fb8c00','Orange'],['#fdd835','Jaune'],['#9ccc65','Vert clair'],['#2e9e5b','Vert'],['#1b6b45','Vert sapin'],['#26c6da','Turquoise'],['#1e88e5','Bleu'],['#3949ab','Bleu nuit'],['#8e24aa','Violet'],['#f06292','Rose'],['#f8bbd0','Rose pâle'],['#8d5a3b','Marron'],['#e0b98a','Beige'],['#9e9e9e','Gris'],['#2b2a3a','Noir'],['#ffffff','Gomme']];
+let color=PALETTE[0][0],cur=null;
+function buildPalette(){
+  const p=$('#pal');p.textContent='';
+  PALETTE.forEach(([c,name])=>{
+    const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(c===color));
+    if(c==='#ffffff')b.textContent='🧽';
+    b.addEventListener('click',()=>pick(c));p.append(b);
+  });
+  const lab=document.createElement('label');lab.className='custom';lab.textContent='Ma couleur ';
+  const inp=document.createElement('input');inp.type='color';inp.id='customColor';inp.value='#ff7f50';inp.setAttribute('aria-label','Choisir une autre couleur');
+  inp.addEventListener('input',()=>pick(inp.value.toLowerCase(),true));lab.append(inp);p.append(lab);
+}
+function pick(c,custom){color=c;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.c===c)))}
+function openDrawing(id,fills,entryId){
+  cur={id,fills:{...fills},hist:[],entryId};
+  $('#cTitle').textContent=DRAW[id].title;
+  $('#stage').innerHTML=svgFor(id,cur.fills,true);
+  updUndo();show('color');
+}
+function updUndo(){$('#cUndo').disabled=!cur||!cur.hist.length}
+let draftT;function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>{if(!cur)return;if(Object.keys(cur.fills).length)LS.set('coloriage.v1.draft.'+cur.id,cur.fills);else LS.del('coloriage.v1.draft.'+cur.id)},400)}
+$('#stage').addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('.r');if(!el||!cur)return;
+  e.preventDefault();
+  const i=+el.dataset.i,prev=cur.fills[i]||null,next=color==='#ffffff'?null:color;
+  if(prev===next)return;
+  cur.hist.push([i,prev]);if(next)cur.fills[i]=next;else delete cur.fills[i];
+  el.setAttribute('fill',next||'#fff');saveDraft();updUndo();
+});
+$('#cUndo').addEventListener('click',()=>{
+  if(!cur||!cur.hist.length)return;const[i,prev]=cur.hist.pop();
+  if(prev)cur.fills[i]=prev;else delete cur.fills[i];
+  const el=$('#stage').querySelector(`[data-i="${i}"]`);if(el)el.setAttribute('fill',prev||'#fff');saveDraft();updUndo();
+});
+$('#cBack').addEventListener('click',()=>show('home'));
+$('#cClear').addEventListener('click',()=>ask('Tout effacer ?','Le dessin redeviendra tout blanc.',()=>{
+  cur.hist=[];cur.fills={};$('#stage').innerHTML=svgFor(cur.id,{},true);saveDraft();updUndo()}));
+
+/* ---------- Fenêtres ---------- */
+let askCb=null;
+function ask(t,p,cb){$('#askT').textContent=t;$('#askP').textContent=p;askCb=cb;$('#askModal').hidden=false;$('#askYes').focus()}
+$('#askNo').addEventListener('click',()=>{$('#askModal').hidden=true;askCb=null});
+$('#askYes').addEventListener('click',()=>{$('#askModal').hidden=true;const c=askCb;askCb=null;c&&c()});
+
+/* ---------- Ma galerie (sur l'appareil) ---------- */
+const MINE='coloriage.v1.mine';
+const getMine=()=>LS.get(MINE,[]).filter(e=>e&&DRAW[e.d]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+$('#cSave').addEventListener('click',()=>{
+  if(!cur||!Object.keys(cur.fills).length){toast('Colorie d\'abord un peu ! 😊');return}
+  $('#nameInput').value=LS.get('coloriage.v1.name','');$('#saveModal').hidden=false;$('#nameInput').focus();
+});
+$('#saveNo').addEventListener('click',()=>$('#saveModal').hidden=true);
+$('#saveYes').addEventListener('click',()=>{
+  const name=$('#nameInput').value.trim().slice(0,20)||'Un artiste';LS.set('coloriage.v1.name',name==='Un artiste'?'':name);
+  const list=getMine();let e=cur.entryId&&list.find(x=>x.id===cur.entryId);
+  if(e){e.fills={...cur.fills};e.name=name;e.ts=Date.now()}
+  else{e={id:uid(),d:cur.id,fills:{...cur.fills},name,ts:Date.now(),shared:false,secret:uid()+uid()+uid()};list.unshift(e);cur.entryId=e.id}
+  LS.set(MINE,list);LS.del('coloriage.v1.draft.'+cur.id);$('#saveModal').hidden=true;
+  toast('Bravo ! Ton coloriage est dans ta galerie 🎉');show('mine');
+});
+function entryCard(e,mode,owner){
+  const c=document.createElement('div');c.className='card';
+  const t=document.createElement('div');t.className='thumb';t.innerHTML=svgFor(e.d,e.fills,false);
+  const n=document.createElement('p');n.className='nm';n.textContent=(mode==='mine'?DRAW[e.d].title:'Par '+e.name);
+  const s=document.createElement('p');s.className='sub';s.textContent=mode==='mine'?(e.name+(e.shared?' · partagé 🌍':'')):DRAW[e.d].title;
+  const r=document.createElement('div');r.className='row';
+  const b=(txt,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='btn '+cls;x.textContent=txt;x.addEventListener('click',fn);r.append(x)};
+  if(mode==='mine'){
+    b('✏️ Continuer','',()=>openDrawing(e.d,e.fills,e.id));
+    b(e.shared?'🌍 Mettre à jour':'🌍 Partager','ok',()=>ask('Partager dans la galerie de tous ?','Tout le monde pourra voir ce coloriage et ton prénom « '+e.name+' ». À faire avec l\'accord d\'un parent.',()=>share(e)));
+    b('🗑️','',()=>ask('Supprimer ce coloriage ?',e.shared?'Il sera aussi retiré de la galerie de tous.':'Tu ne pourras plus le retrouver.',()=>removeMine(e)));
+  }else{
+    b('🎨 Je le colorie aussi','main',()=>openDrawing(e.d,{},null));
+    if(owner)b('🗑️ Retirer','',()=>ask('Retirer ce coloriage ?','Il disparaîtra de la galerie de tous.',()=>removeShared(e.id)));
+  }
+  c.append(t,n,s,r);return c;
+}
+function renderMine(){
+  const g=$('#mineGrid');g.textContent='';const list=getMine();
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.style.gridColumn='1/-1';d.textContent='Ta galerie est vide pour le moment. Colorie un dessin et enregistre-le ! 🎨 ';
+    const b=document.createElement('button');b.className='btn main';b.textContent='Choisir un dessin';b.addEventListener('click',()=>show('home'));d.append(document.createElement('br'),b);g.append(d);return}
+  list.forEach(e=>g.append(entryCard(e,'mine')));
+}
+const API='/api/gallery';
+const adminKey=()=>{try{return sessionStorage.getItem('coloriage.admin')||''}catch{return ''}};
+async function api(method,qs,body,extra){
+  const h={'Content-Type':'application/json',...(extra||{})};const k=adminKey();if(k)h['x-admin-key']=k;
+  const r=await fetch(API+(qs||''),{method,headers:h,body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+}
+async function share(e){
+  try{
+    if(!e.secret){const list=getMine();const x=list.find(y=>y.id===e.id);if(x){x.secret=uid()+uid()+uid();LS.set(MINE,list);e.secret=x.secret}}
+    const r=await api('POST','',{id:e.id,d:e.d,fills:e.fills,name:e.name,secret:e.secret});
+    const list=getMine();const x=list.find(y=>y.id===e.id);if(x){x.shared=true;LS.set(MINE,list)}renderMine();
+    toast(r.pending?'Envoyé ! Il sera visible après vérification 🌍':'Partagé ! 🌍 Tout le monde peut le voir.');allLoaded=false;
+  }catch(err){toast(err.message==='rate'?'Trop de partages, réessaie plus tard.':'Oups, le partage n\'a pas marché. Vérifie ta connexion.')}
+}
+async function removeMine(e){
+  LS.set(MINE,getMine().filter(x=>x.id!==e.id));
+  if(e.shared&&e.secret){try{await api('DELETE','?id='+encodeURIComponent(e.id),null,{'x-secret':e.secret})}catch{}}
+  allLoaded=false;renderMine();toast('Supprimé.');
+}
+async function removeShared(id){try{await api('DELETE','?id='+encodeURIComponent(id));toast('Retiré.');allLoaded=false;loadAll()}catch{toast('Impossible de retirer.')}}
+async function approveShared(id){try{await api('PATCH','?id='+encodeURIComponent(id));toast('Approuvé.');allLoaded=false;loadAll()}catch{toast('Impossible d\'approuver.')}}
+
+/* ---------- Galerie de tous (partagée) ---------- */
+let allLoaded=false,allData=[],isOwner=false;
+function renderAll(){
+  const g=$('#allGrid'),m=$('#allMsg');g.textContent='';
+  if(!allData.length){m.hidden=false;m.textContent='Aucun coloriage partagé pour le moment. Sois le premier ! 🌟';return}
+  m.hidden=true;allData.forEach(e=>{
+    const c=entryCard(e,'all',isOwner);
+    if(isOwner&&e.pending){const r=c.querySelector('.row');const b=document.createElement('button');b.type='button';b.className='btn ok';b.textContent='✅ Approuver';b.addEventListener('click',()=>approveShared(e.id));r.prepend(b);const t=document.createElement('span');t.className='badge';t.textContent='⏳ en attente';c.append(t)}
+    g.append(c)});
+}
+async function loadAll(){
+  const m=$('#allMsg');isOwner=!!adminKey();
+  $('#adminBox').hidden=location.hash!=='#admin'&&!isOwner;
+  if(allLoaded){renderAll();return}
+  m.hidden=false;m.textContent='Chargement de la galerie… ⏳';
+  try{
+    const j=await api('GET',isOwner?'?all=1':'');
+    allData=(j.items||[]).map(x=>{if(typeof x.d!=='string'||!DRAW[x.d])return null;
+      return{id:String(x.id),d:x.d,fills:cleanFills(x.fills,x.d),name:String(x.name||'Un artiste').slice(0,20),ts:+x.ts||0,pending:x.status==='pending'}}).filter(Boolean);
+    allLoaded=true;renderAll();
+  }catch{m.hidden=false;m.textContent='La galerie n\'est pas joignable pour le moment (es-tu connecté à Internet ?).'}
+}
+$('#allRefresh').addEventListener('click',()=>{allLoaded=false;loadAll()});
+$('#adminGo').addEventListener('click',()=>{try{sessionStorage.setItem('coloriage.admin',$('#adminKey').value.trim())}catch{}$('#adminKey').value='';allLoaded=false;loadAll()});
+
+(function musicUI(){
+  const l=$('#trackList');
+  Music.tracks.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className='trk';b.dataset.t=i;b.textContent=k.emoji+' '+k.name;
+    b.addEventListener('click',()=>{Music.setTrack(i);Music.start()});l.append(b)});
+  $('#musicBtn').addEventListener('click',()=>{const p=$('#musicPanel');p.hidden=!p.hidden;$('#musicBtn').setAttribute('aria-expanded',String(!p.hidden))});
+  $('#musicToggle').addEventListener('click',()=>Music.toggle());
+  $('#vol').addEventListener('input',e=>Music.setVol(e.target.value/100));
+  document.addEventListener('pointerdown',e=>{const p=$('#musicPanel');if(!p.hidden&&!e.target.closest('#musicBox')){p.hidden=true;$('#musicBtn').setAttribute('aria-expanded','false')}});
+  Music.ui();
+})();
+
+/* ---------- Neige décorative ---------- */
+(function(){const s=$('#snow');for(let i=0;i<16;i++){const e=document.createElement('span');e.textContent='❄';e.style.left=(Math.random()*100)+'%';e.style.fontSize=(10+Math.random()*16)+'px';e.style.animationDuration=(9+Math.random()*10)+'s';e.style.animationDelay=(-Math.random()*18)+'s';s.append(e)}})();
+
+buildPalette();show('home');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
